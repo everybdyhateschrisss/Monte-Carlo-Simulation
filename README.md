@@ -1,92 +1,62 @@
-# Monte-Carlo-Simulation
-
-
-
 # Stock Price Monte Carlo Simulation
 
-This Python script performs a Monte Carlo simulation to forecast the potential future price movements of a stock or ETF using its historical daily returns. The simulation generates a large number of possible future price paths to help visualize the range of potential outcomes and understand the associated risk and uncertainty.
+A Monte Carlo simulation that forecasts a range of possible future price paths for a stock or ETF (VOO, the S&P 500 ETF, in this case), based on its historical daily returns.
 
-##  Overview
+## Overview
 
-The core idea behind this simulation is that the future daily price changes of a stock will be statistically similar to its past daily price changes. The script uses a method called "historical simulation" or "bootstrapping," where it:
+The core idea is that a stock's future daily price changes will be statistically similar to its past daily price changes. The notebook uses historical simulation ("bootstrapping"):
 
-1.  Loads historical stock price data from a CSV file.
-2.  Calculates the distribution of historical daily percentage returns.
-3.  Generates thousands of potential future price paths by randomly sampling from these historical returns.
-4.  Visualizes all the simulated paths on a single plot to show a cone of possibilities.
+1. Loads historical price data from a CSV file
+2. Calculates the distribution of historical daily percentage returns
+3. Generates thousands of potential future price paths by randomly sampling from those historical returns, with replacement
+4. Plots all simulated paths together to show a cone of possible outcomes
 
-This tool is useful for risk analysis, options pricing, and understanding the potential volatility of an asset over a specific time horizon.
+This is useful for visualising risk and the range of plausible future prices, not for predicting a single exact outcome.
 
-##  Methodology
+## Methodology
 
-The simulation follows these steps:
+1. **Data loading**: reads historical price data from `data/VOO2.csv`, using the `Date` column as the index and `Close/Last` as the closing price.
+2. **Historical daily returns**: calculates the daily percentage change in closing price across the full history, creating a pool of historical returns to sample from.
+3. **Simulation parameters**: `num_simulations` (1000) possible future paths, over `forcast_days` (365) days.
+4. **Running the simulation**: for each of the 1000 paths, randomly samples 365 daily returns (with replacement) from the historical pool, takes their cumulative sum, and applies that cumulative return to the last known closing price to project a full future price path.
+5. **Visualisation**: plots all simulated paths on one chart, showing the spread (and therefore the uncertainty) of possible future prices.
 
-1.  **Data Loading**: The script reads historical stock data from a CSV file (`VOO2.csv`). It expects the file to have a `Date` column (used as the index) and a `Close/Last` column containing the daily closing prices.
+## Tech stack
 
-2.  **Calculate Historical Daily Returns**: It calculates the daily percentage change in the closing price for the entire historical dataset. This creates a "pool" of historical daily returns.
+- **Python**: pandas, NumPy, Matplotlib
+- **Jupyter Notebook**
 
-3.  **Set Simulation Parameters**:
-    -   `num_simulations`: The number of random future paths to generate (e.g., 1000).
-    -   `forcast_days`: The number of days into the future to forecast (e.g., 365 for one year).
+## Project structure
 
-4.  **Run the Simulation**: The script loops `num_simulations` times. In each loop, it simulates one possible future price path:
-    -   It randomly samples `forcast_days` daily returns from the historical pool (with replacement).
-    -   It calculates the cumulative sum of these sampled returns to create a cumulative return path over the forecast period.
-    -   It applies this cumulative return path to the last known closing price from the historical data to generate an absolute price path for the future.
+```
+.
+├── notebooks/
+│   └── monte_carlo_simulation.ipynb   # Simulation and plotting
+└── data/
+    ├── VOO.csv                         # Historical VOO price data
+    └── VOO2.csv                        # Historical VOO price data used by the notebook
+```
 
-5.  **Visualization**: After generating all simulation paths, the script plots them on a single chart. This visualization shows the wide range of potential future prices, with denser areas indicating more probable outcomes.
+## Running it
 
-##  How to Use
-
-### 1. Requirements
-You will need Python 3 and the following libraries. You can install them using pip:
 ```bash
-pip install pandas numpy matplotlib
+pip install pandas numpy matplotlib jupyter
+jupyter notebook notebooks/monte_carlo_simulation.ipynb
 ```
 
-### 2. Prepare Your Data
-- Create a CSV file with historical stock data. The script is configured to read `VOO2.csv`.
-- The CSV file must contain at least a `Date` column and a `Close/Last` column for closing prices. The `Date` column should be the first column and parsable as a date.
+Run all cells. The final two cells plot the simulated price paths, each line representing one possible future trajectory starting from the last known price.
 
-**Example CSV format:**
-```csv
-Date,Close/Last,Volume,Open,High,Low
-2025-09-24,609.50,23787300,612.63,612.74,608.19
-2025-09-23,611.54,10753000,614.70,615.26,610.34
-...
-```
-*Note: The script assumes the data is sorted with the most recent date first.*
+## Interpreting the results
 
-### 3. Configure Parameters
-Open the script and you can modify these key parameters at the top of the file:
-```python
-num_simulations = 1000      # Number of simulation paths
-forcast_days = 365          # Number of days to forecast
-```
+- Each line is one possible price path over the next 365 days
+- All lines start from the last historical closing price
+- A wider spread of lines over time means higher projected volatility/uncertainty
+- The dense cluster of lines represents the most probable range of outcomes based on historical returns; outlier lines represent more extreme scenarios
 
-### 4. Run the Script
-Execute the Python script from your terminal:
-```bash
-python your_script_name.py
-```
+## Disclaimer
 
-##  Interpreting the Results
+Built for educational purposes. Not financial advice. The simulation assumes future volatility resembles past volatility and does not account for unforeseen market events, economic shifts or "black swan" events. Past performance is not indicative of future results.
 
-The script will generate a plot titled "Monte Carlo Simulation Of Future Prices."
+## Author
 
--   **Each thin purple line** represents one possible price path for the stock over the next 365 days.
--   The **starting point** of all lines is the last historical price in your dataset.
--   The **spread of the lines** over time indicates the growing uncertainty of the forecast. A wider spread means higher potential volatility and risk.
--   The **dense cluster of lines** in the middle represents the most probable range of outcomes based on historical data.
--   **Outlier lines** at the top and bottom represent more extreme, less likely scenarios (both bull and bear cases).
-
-This plot does **not** predict the exact future price. Instead, it provides a probabilistic forecast and a powerful visualization of risk and potential price distribution.
-
-##  Disclaimer
-
-This script is for **educational and informational purposes only**. It is not financial advice. The Monte Carlo simulation model has limitations:
--   It assumes that future volatility will resemble past volatility.
--   It does not account for unforeseen market events, economic shifts, or "black swan" events.
--   Past performance is not indicative of future results.
-
-Always conduct your own research and consult with a qualified financial advisor before making any investment decisions.
+Built by [Khutso Sentsho](https://github.com/everybdyhateschrisss) - data engineer and consultant.
